@@ -14,5 +14,6 @@ if __name__ == '__main__':
     enrichment_executor.add_enrichment_provider("description", random_text_book_description_generator)
     enrichment_response_producer = EnrichmentResponseProducer()
 
+    logger.info("Starting the enrichment service")
     enrichment_request_consumer = EnrichmentRequestConsumer(enrichment_executor, enrichment_response_producer)
     enrichment_request_consumer.start()

@@ -4,6 +4,9 @@ from logger import logger
 
 ENRICHMENT_FEATURES = {"description"}
 
+SUCCESS_STATUS = "SUCCESS"
+FAILED_STATUS = "FAILED"
+
 logger = logger.get_logger(__name__)
 
 
@@ -34,8 +37,8 @@ class EnrichmentExecutor:
             if not provider:
                 logger.warning("No enrichment provider found for feature %s", feature)
                 continue
-
             result, err = provider.enrich(book, enrichment_data)
-            enrichment_results.append(EnrichmentResult(feature, result, err))
+            enrichment_status = SUCCESS_STATUS if err is None else FAILED_STATUS
+            enrichment_results.append(EnrichmentResult(feature, result, err, enrichment_status))
 
         return enrichment_results

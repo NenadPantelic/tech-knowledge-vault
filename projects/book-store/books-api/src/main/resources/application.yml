@@ -30,7 +30,13 @@ spring:
         spring.json.trusted.packages: edu.fink.np.rest.booksapi.dto.message
         spring.json.use.type.headers: false
 
+
+
 enrichment:
+  # more advanced and long-term naming that considers the domain and versioning
+#  request_topic: books.book.enrich.in.v1
+#  response_topic: books.book.enrich.out.v1
+  request-topic: book.enrichment.request
+  result-topic: book.enrichment.result
   description:
     length: 300
-

@@ -17,12 +17,11 @@ import java.util.concurrent.CompletableFuture;
 @Component
 public class BookEnrichmentRequestProducer {
 
-    private static final String TOPIC = "book.enrichment.requested";
-
     private final KafkaTemplate<String, BookEnrichmentRequestMessage> kafkaTemplate;
 
 
     private final BookEnrichmentRequestMessage.EnrichmentOptions enrichmentOptions;
+    private final String topic;
 
     public BookEnrichmentRequestProducer(EnrichmentProperties enrichmentProperties,
                                          KafkaTemplate<String, BookEnrichmentRequestMessage> kafkaTemplate) {
@@ -31,6 +30,7 @@ public class BookEnrichmentRequestProducer {
                 enrichmentProperties.description().length()
         );
         enrichmentOptions = new BookEnrichmentRequestMessage.EnrichmentOptions(descriptionOptions);
+        this.topic = enrichmentProperties.requestTopic();
     }
 
 
@@ -42,7 +42,7 @@ public class BookEnrichmentRequestProducer {
         );
 
         try {
-            return kafkaTemplate.send(TOPIC, book.getId().toString(), bookEnrichmentRequestMessage);
+            return kafkaTemplate.send(topic, book.getId().toString(), bookEnrichmentRequestMessage);
         } catch (Exception e) {
             log.error("Error while sending a BookEnrichmentRequestMessage to Kafka with bookId = {} and " +
                     "eventId = {}. Error: {}", book.getId(), eventId, e.getMessage()

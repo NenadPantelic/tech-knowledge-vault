@@ -1,13 +1,16 @@
 package edu.fink.np.rest.booksapi;
 
+import edu.fink.np.rest.booksapi.properties.EnrichmentProperties;
 import edu.fink.np.rest.booksapi.seed.DataSeeder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 @Slf4j
 @SpringBootApplication
+@EnableConfigurationProperties(EnrichmentProperties.class)
 public class BooksApiApplication implements CommandLineRunner {
 
     private final DataSeeder seeder;

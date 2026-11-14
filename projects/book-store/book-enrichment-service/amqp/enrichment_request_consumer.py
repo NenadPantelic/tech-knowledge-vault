@@ -39,16 +39,15 @@ class EnrichmentRequestConsumer:
             enrichment_executor: the executor that will execute the enrichment.
             producer: a Kafka producer that should produce the enrichment result.
         """
-
         conf = {
-            'bootstrap.servers': config.kafka_bootstrap_servers,
+            'bootstrap.servers': ",".join(config.kafka_bootstrap_servers),
             'group.id': config.kafka_consumer_group,
             'auto.offset.reset': config.kafka_auto_offset_reset,
             "enable.auto.commit": False,
             "enable.auto.offset.store": False
         }
         self._consumer = Consumer(conf)
-        self._consumer.subscribe([config.kafka_book_requests_topic])
+        self._consumer.subscribe([config.kafka_book_enrichment_request_topic])
         self._consumer_timeout_in_secs = config.kafka_consumer_timeout_in_secs
 
         self._enrichment_executor = enrichment_executor
@@ -63,7 +62,7 @@ class EnrichmentRequestConsumer:
         event = json.loads(message.value().decode("utf-8"))
         enrichment_request_event = EnrichmentRequestEvent.from_dict(event)
         event_id = enrichment_request_event.event_id
-        book_id = enrichment_request_event.book.book_id
+        book_id = enrichment_request_event.book.id
 
         logger.info("Processing a message with: event_id = %s, book_id = %s", event_id, book_id)
         try:
@@ -76,7 +75,7 @@ class EnrichmentRequestConsumer:
                 "event_type": SUCCESS_EVENT_TYPE,
                 "book_id": book_id,
                 "status": ENRICHMENT_STATUS_SUCCESS,
-                "result": enrichments
+                "results": self._serialize_result_payload(enrichments)
             }
 
         except ValueError as exc:
@@ -87,13 +86,14 @@ class EnrichmentRequestConsumer:
                 "event_type": FAILED_EVENT_TYPE,
                 "book_id": book_id,
                 "status": ENRICHMENT_STATUS_FAILED,
-                "reason": str(exc)
+                "reason": str(exc),
+                "results": [],
             }
 
         # Publish the outcome before acknowledging
         # the original request.
         self._producer.publish(
-            topic=config.kafka_book_results_topic,
+            topic=config.kafka_book_enrichment_result_topic,
             key=str(book_id),
             event=result
         )
@@ -104,9 +104,12 @@ class EnrichmentRequestConsumer:
             result["status"]
         )
 
+    def _serialize_result_payload(self, enrichments) -> list:
+        return [e.to_dict() for e in enrichments]
+
     def start(self):
         self._consumer.subscribe([
-            config.kafka_book_requests_topic
+            config.kafka_book_enrichment_request_topic
         ])
 
         logger.info("Book enrichment consumer started")

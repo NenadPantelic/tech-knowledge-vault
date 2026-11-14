@@ -17,8 +17,8 @@ public class BookEnrichmentResponseConsumer {
     }
 
     @KafkaListener(
-            topics = "book.enrichment.completed",
-            groupId = "book-service"
+            topics = "${enrichment.result-topic}",
+            groupId = "${spring.kafka.consumer.group-id}"
     )
     public void consume(BookEnrichmentResponseMessage event) {
         log.info(

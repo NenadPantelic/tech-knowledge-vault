@@ -2,7 +2,7 @@ import random
 import string
 
 from data.book import Book
-from data.enrichment import DescriptionGenerationRequest
+from data.enrichment import Description
 from enrichment.description.book_description_generator import BookDescriptionGenerator
 from logger import logger
 
@@ -17,15 +17,16 @@ class RandomTextBookDescriptionGenerator(BookDescriptionGenerator):
         super().__init__()
 
     # TODO
-    def generate(self, book: Book, book_description_request: DescriptionGenerationRequest) -> str:
+    def generate(self, book: Book, description: Description) -> str:
         """
         Generates a random text book description.
         :param book: a book whose description is to be generated
-        :param book_description_request: a description request
+        :param description: a description request
         :return: a string of random text book description
         """
         logger.debug("Generating a random text book description")
-        length = book_description_request.length
+        print(description)
+        length = description.length
         chars = []
         for _ in range(length):
             char_idx = random.randint(0, CHAR_SET_LENGTH - 1)

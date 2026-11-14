@@ -1,0 +1,6 @@
+version: '3.7'
+
+networks:
+  book-store:
+    # resolution by host name, not by IP address
+    driver: bridge
