@@ -4,10 +4,10 @@ import edu.fink.np.rest.booksapi.dto.request.NewAuthor;
 import edu.fink.np.rest.booksapi.dto.request.NewBook;
 import edu.fink.np.rest.booksapi.dto.request.NewGenre;
 import edu.fink.np.rest.booksapi.dto.response.AuthorDTO;
-import edu.fink.np.rest.booksapi.dto.response.book.BookDTOV1;
 import edu.fink.np.rest.booksapi.dto.response.GenreDTO;
+import edu.fink.np.rest.booksapi.model.Book;
 import edu.fink.np.rest.booksapi.service.AuthorService;
-import edu.fink.np.rest.booksapi.service.book.BookServiceV1;
+import edu.fink.np.rest.booksapi.service.book.BookService;
 import edu.fink.np.rest.booksapi.service.GenreService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -454,13 +454,13 @@ public class DataSeeder {
     );
 
     private final AuthorService authorService;
-    private final BookServiceV1 bookServiceV1;
+    private final BookService bookService;
     private final GenreService genreService;
 
 
-    public DataSeeder(AuthorService authorService, BookServiceV1 bookServiceV1, GenreService genreService) {
+    public DataSeeder(AuthorService authorService, BookService bookService, GenreService genreService) {
         this.authorService = authorService;
-        this.bookServiceV1 = bookServiceV1;
+        this.bookService = bookService;
         this.genreService = genreService;
     }
 
@@ -485,7 +485,7 @@ public class DataSeeder {
                     authorsIds, genresIds
             );
 
-            BookDTOV1 createdBook = bookServiceV1.addBook(newBook);
+            Book createdBook = bookService.addBook(newBook);
             log.info("A new book has been created: {}", createdBook);
         });
 

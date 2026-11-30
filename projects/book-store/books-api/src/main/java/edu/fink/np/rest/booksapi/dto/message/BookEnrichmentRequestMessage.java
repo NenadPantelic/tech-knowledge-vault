@@ -17,7 +17,6 @@ public record BookEnrichmentRequestMessage(
             String id,
             String title,
             List<String> authors,
-
             @JsonProperty("publishing_year")
             Integer publishingYear
     ) {

@@ -3,8 +3,10 @@ package edu.fink.np.rest.booksapi.controller.v1;
 import edu.fink.np.rest.booksapi.dto.response.AuthorDTO;
 import edu.fink.np.rest.booksapi.dto.response.MinimalAuthorDTO;
 import edu.fink.np.rest.booksapi.dto.response.book.MinimalBookDTOV1;
+import edu.fink.np.rest.booksapi.mapper.BookMapperV1;
+import edu.fink.np.rest.booksapi.model.Book;
 import edu.fink.np.rest.booksapi.service.AuthorService;
-import edu.fink.np.rest.booksapi.service.book.BookServiceV1;
+import edu.fink.np.rest.booksapi.service.book.BookService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.Link;
@@ -26,12 +28,12 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 public class Level3AuthorController {
 
     private final AuthorService authorService;
-    private final BookServiceV1 bookServiceV1;
+    private final BookService bookService;
 
     public Level3AuthorController(AuthorService authorService,
-                                  BookServiceV1 bookServiceV1) {
+                                  BookService bookService) {
         this.authorService = authorService;
-        this.bookServiceV1 = bookServiceV1;
+        this.bookService = bookService;
     }
 
     @RequestMapping("/{id}")
@@ -55,7 +57,7 @@ public class Level3AuthorController {
             author.add(selfLink);
 
             // a bit wasteful, we should count here
-            List<MinimalBookDTOV1> booksByAuthor = bookServiceV1.findBooksByAuthor(authorId);
+            List<Book> booksByAuthor = bookService.findBooksByAuthor(authorId);
             if (booksByAuthor != null && !booksByAuthor.isEmpty()) {
                 Link booksLink = linkTo(methodOn(Level3AuthorController.class)
                         .listBooksByAuthor(authorId)).withRel("books");
@@ -71,6 +73,7 @@ public class Level3AuthorController {
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public List<MinimalBookDTOV1> listBooksByAuthor(@PathVariable("id") Long authorId) {
         log.info("Received a request to list books by an author...");
-        return bookServiceV1.findBooksByAuthor(authorId);
+        List<Book> books = bookService.findBooksByAuthor(authorId);
+        return BookMapperV1.mapToDTOList(books);
     }
 }

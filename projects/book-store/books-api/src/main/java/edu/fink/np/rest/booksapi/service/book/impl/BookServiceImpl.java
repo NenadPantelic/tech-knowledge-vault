@@ -4,41 +4,49 @@ import edu.fink.np.rest.booksapi.amqp.BookEnrichmentRequestProducer;
 import edu.fink.np.rest.booksapi.dto.message.BookEnrichmentResponseMessage;
 import edu.fink.np.rest.booksapi.dto.message.EnrichmentResultStatus;
 import edu.fink.np.rest.booksapi.dto.request.NewBook;
-import edu.fink.np.rest.booksapi.dto.response.book.BookDTOV1;
-import edu.fink.np.rest.booksapi.dto.response.book.MinimalBookDTOV1;
 import edu.fink.np.rest.booksapi.exception.ApiException;
 import edu.fink.np.rest.booksapi.exception.ErrorReport;
-import edu.fink.np.rest.booksapi.mapper.BookMapperV1;
 import edu.fink.np.rest.booksapi.model.Author;
 import edu.fink.np.rest.booksapi.model.Book;
 import edu.fink.np.rest.booksapi.model.BookEdition;
 import edu.fink.np.rest.booksapi.model.Genre;
 import edu.fink.np.rest.booksapi.repository.BookRepository;
 import edu.fink.np.rest.booksapi.service.AuthorService;
-import edu.fink.np.rest.booksapi.service.book.BookServiceV1;
 import edu.fink.np.rest.booksapi.service.GenreService;
+import edu.fink.np.rest.booksapi.service.book.BookService;
+import edu.fink.np.rest.booksapi.service.book.ReadBookService;
+import edu.fink.np.rest.booksapi.service.book.WriteBookService;
+import lombok.Locked;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static edu.fink.np.rest.booksapi.common.Constants.ORDER_TO_SORT_DIRECTION_MAP;
 
 @Slf4j
 @Service
-public class BookServiceImplV1 extends CommonBookServiceImpl implements BookServiceV1 {
+public class BookServiceImpl implements ReadBookService, WriteBookService {
 
+    private static final String BOOK_NOT_FOUND = "Book not found.";
     private static final String DESCRIPTION_ATTRIBUTE = "description";
 
+    private final BookRepository bookRepository;
     private final AuthorService authorService;
     private final GenreService genreService;
     private final BookEnrichmentRequestProducer producer;
 
-    public BookServiceImplV1(BookRepository bookRepository,
-                             AuthorService authorService,
-                             GenreService genreService,
-                             BookEnrichmentRequestProducer producer) {
-        super(bookRepository);
+    public BookServiceImpl(BookRepository bookRepository,
+                           AuthorService authorService,
+                           GenreService genreService,
+                           BookEnrichmentRequestProducer producer) {
+        this.bookRepository = bookRepository;
         this.authorService = authorService;
         this.genreService = genreService;
         this.producer = producer;
@@ -47,7 +55,7 @@ public class BookServiceImplV1 extends CommonBookServiceImpl implements BookServ
 
     @Transactional
     @Override
-    public BookDTOV1 addBook(NewBook newBook) {
+    public Book addBook(NewBook newBook) {
         log.info("Adding a new book: {}", newBook);
 
         Set<Author> authors = authorService.findAuthors(newBook.authorsIds());
@@ -77,27 +85,37 @@ public class BookServiceImplV1 extends CommonBookServiceImpl implements BookServ
                 });
 
 
-        return BookMapperV1.mapToDTO(book);
+        return book;
     }
 
 
     @Override
-    public List<MinimalBookDTOV1> listBooks(int page, int size, String sortBy, String sortOrder) {
-        Page<Book> books = findBooks(page, size, sortBy, sortOrder);
-        return BookMapperV1.mapToDTOList(books);
+    public List<Book> listBooks(int page, int size, String sortBy, String sortOrder) {
+        log.info("List books using the following paging parameters: page = {}, size = {}, sort by = {}, order = {}",
+                page, size, sortBy, sortOrder);
+
+        // TODO: validate sortBy field
+        Sort.Direction sortDirection = ORDER_TO_SORT_DIRECTION_MAP.getOrDefault(sortOrder, Sort.Direction.DESC);
+        PageRequest pageRequest = PageRequest.of(
+                page, size, Sort.by(sortDirection, sortBy)
+        );
+
+        return bookRepository.findAll(pageRequest).stream().toList();
     }
 
     @Override
-    public BookDTOV1 getBook(UUID id) {
-        Book book = findById(id);
-        return BookMapperV1.mapToDTO(book);
+    public Book getBook(UUID id) {
+        log.info("Get a book by id: {}", id);
+        return bookRepository.findById(id).orElseThrow(() -> new ApiException(
+                ErrorReport.NOT_FOUND.withMessage(BOOK_NOT_FOUND)
+        ));
     }
 
     @Transactional
     @Override
-    public BookDTOV1 updateBook(UUID id, NewBook newBook) {
+    public Book updateBook(UUID id, NewBook newBook) {
         log.info("Updating a book[id = {}] with new data {}", id, newBook);
-        Book book = findById(id);
+        Book book = getBook(id);
 
         Set<Author> authors = authorService.findAuthors(newBook.authorsIds());
         Set<Genre> genres = genreService.findGenres(newBook.genresIds());
@@ -112,8 +130,7 @@ public class BookServiceImplV1 extends CommonBookServiceImpl implements BookServ
         book.replaceAuthors(authors);
         book.replaceGenres(genres);
 
-        book = bookRepository.save(book);
-        return BookMapperV1.mapToDTO(book);
+        return bookRepository.save(book);
     }
 
     @Override
@@ -156,9 +173,9 @@ public class BookServiceImplV1 extends CommonBookServiceImpl implements BookServ
     }
 
     @Override
-    public List<MinimalBookDTOV1> findBooksByAuthor(Long authorId) {
+    public List<Book> findBooksByAuthor(Long authorId) {
         log.info("Find all books of the author with id: {}", authorId);
         Author author = authorService.findAuthor(authorId);
-        return BookMapperV1.mapToDTOList(author.getBooks());
+        return author.getBooks().stream().toList();
     }
 }
