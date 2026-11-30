@@ -52,7 +52,6 @@ class EnrichmentResponseProducer:
             if err is not None:
                 delivery_errors.append(err)
 
-        print(topic, key, event)
         self._producer.produce(
             topic=topic,
             key=key,

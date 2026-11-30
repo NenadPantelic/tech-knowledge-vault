@@ -19,6 +19,4 @@ class EnrichmentRequestEvent:
         if not event_id or not book or not enrichment:
             raise ValueError("event_id and book and enrichment are required")
 
-        print("NND", book)
-        print("NNDDD", enrichment)
         return EnrichmentRequestEvent(event_id, Book(**book), Enrichment(**enrichment))

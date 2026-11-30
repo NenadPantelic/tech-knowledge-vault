@@ -25,7 +25,6 @@ class RandomTextBookDescriptionGenerator(BookDescriptionGenerator):
         :return: a string of random text book description
         """
         logger.debug("Generating a random text book description")
-        print(description)
         length = description.length
         chars = []
         for _ in range(length):

@@ -32,7 +32,6 @@ class Enrichment:
 
     def __init__(self, description: dict = None):
         self.description = Description.from_dict(description)
-        print(description)
         self._map = {self.description.key: self.description}
 
     def map(self):
