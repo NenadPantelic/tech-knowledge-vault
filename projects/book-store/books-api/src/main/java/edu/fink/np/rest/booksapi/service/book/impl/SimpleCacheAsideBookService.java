@@ -1,4 +1,4 @@
-package edu.fink.np.rest.booksapi.service.cached;
+package edu.fink.np.rest.booksapi.service.book.impl;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -11,7 +11,7 @@ import edu.fink.np.rest.booksapi.model.Book;
 import edu.fink.np.rest.booksapi.repository.BookRepository;
 import edu.fink.np.rest.booksapi.service.AuthorService;
 import edu.fink.np.rest.booksapi.service.GenreService;
-import edu.fink.np.rest.booksapi.service.book.impl.BookServiceImpl;
+import edu.fink.np.rest.booksapi.service.book.CacheableBookService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

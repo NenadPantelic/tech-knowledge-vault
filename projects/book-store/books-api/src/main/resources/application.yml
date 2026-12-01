@@ -3,13 +3,37 @@ spring:
     name: books-api
 
   #  volatile in-memory database
+#  datasource:
+#    url: jdbc:h2:mem:bookdb
+#    username: sa
+#    password: password
+#    driverClassName: org.h2.Driver
+#  jpa:
+#    database-platform: org.hibernate.dialect.H2Dialect
+#
+
   datasource:
-    url: jdbc:h2:mem:bookdb
-    username: sa
-    password: password
-    driverClassName: org.h2.Driver
+    url: jdbc:postgresql://localhost:5432/bookdb
+    username: bookuser
+    password: bookpass
+    driver-class-name: org.postgresql.Driver
+
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      connect-timeout: 2s
+      timeout: 2s
 
   kafka:
     bootstrap-servers: localhost:9092
@@ -40,3 +64,9 @@ enrichment:
   result-topic: book.enrichment.result
   description:
     length: 300
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+

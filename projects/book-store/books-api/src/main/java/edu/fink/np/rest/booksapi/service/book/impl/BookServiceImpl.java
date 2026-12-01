@@ -14,9 +14,6 @@ import edu.fink.np.rest.booksapi.repository.BookRepository;
 import edu.fink.np.rest.booksapi.service.AuthorService;
 import edu.fink.np.rest.booksapi.service.GenreService;
 import edu.fink.np.rest.booksapi.service.book.BookService;
-import edu.fink.np.rest.booksapi.service.book.ReadBookService;
-import edu.fink.np.rest.booksapi.service.book.WriteBookService;
-import lombok.Locked;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -32,15 +29,15 @@ import static edu.fink.np.rest.booksapi.common.Constants.ORDER_TO_SORT_DIRECTION
 
 @Slf4j
 @Service
-public class BookServiceImpl implements ReadBookService, WriteBookService {
+public class BookServiceImpl implements BookService {
 
     private static final String BOOK_NOT_FOUND = "Book not found.";
     private static final String DESCRIPTION_ATTRIBUTE = "description";
 
-    private final BookRepository bookRepository;
-    private final AuthorService authorService;
-    private final GenreService genreService;
-    private final BookEnrichmentRequestProducer producer;
+    protected final BookRepository bookRepository;
+    protected final AuthorService authorService;
+    protected final GenreService genreService;
+    protected final BookEnrichmentRequestProducer producer;
 
     public BookServiceImpl(BookRepository bookRepository,
                            AuthorService authorService,
@@ -135,6 +132,7 @@ public class BookServiceImpl implements ReadBookService, WriteBookService {
 
     @Override
     public void enrichBook(UUID bookId, List<BookEnrichmentResponseMessage.EnrichmentResult> enrichmentResults) {
+        log.info("Enrich a book {}", bookId);
         Optional<Book> bookOptional = bookRepository.findById(bookId);
         if (bookOptional.isEmpty()) {
             log.warn("Unable to enrich book[id = {}]. Book not found!", bookId);

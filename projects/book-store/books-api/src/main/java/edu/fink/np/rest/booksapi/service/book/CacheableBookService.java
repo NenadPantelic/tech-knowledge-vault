@@ -1,4 +1,4 @@
-package edu.fink.np.rest.booksapi.service.cached;
+package edu.fink.np.rest.booksapi.service.book;
 
 import edu.fink.np.rest.booksapi.dto.request.NewBook;
 import edu.fink.np.rest.booksapi.model.Book;
