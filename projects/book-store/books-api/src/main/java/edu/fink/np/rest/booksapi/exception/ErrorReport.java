@@ -48,6 +48,9 @@ public record ErrorReport(String message,
             .errors(new ArrayList<>())
             .build();
 
+
+    public static final ErrorReport BOOK_NOT_FOUND = ErrorReport.NOT_FOUND.withMessage("Book not found.");
+
     public ErrorReport withMessage(String message) {
         return ErrorReport.builder()
                 .message(message)

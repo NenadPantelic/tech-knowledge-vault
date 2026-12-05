@@ -7,10 +7,12 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Slf4j
 @SpringBootApplication
 @EnableConfigurationProperties(EnrichmentProperties.class)
+@EnableScheduling
 public class BooksApiApplication implements CommandLineRunner {
 
     private final DataSeeder seeder;
@@ -19,7 +21,7 @@ public class BooksApiApplication implements CommandLineRunner {
         this.seeder = seeder;
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(BooksApiApplication.class, args);
     }
 

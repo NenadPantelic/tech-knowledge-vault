@@ -54,21 +54,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public Book addBook(NewBook newBook) {
         log.info("Adding a new book: {}", newBook);
-
-        Set<Author> authors = authorService.findAuthors(newBook.authorsIds());
-        Set<Genre> genres = genreService.findGenres(newBook.genresIds());
-
-        Book book = Book.builder()
-                .title(newBook.title())
-                .publisher(newBook.publisher())
-                .edition(BookEdition.fromValue(newBook.edition()))
-                .price(newBook.price())
-                .discountInPercent(newBook.discount())
-                .publishingYear(newBook.publishingYear())
-                .authors(authors)
-                .genres(genres)
-                .build();
-
+        Book book = createBook(newBook);
         book = bookRepository.save(book);
         String bookId = book.getId().toString();
 
@@ -113,20 +99,7 @@ public class BookServiceImpl implements BookService {
     public Book updateBook(UUID id, NewBook newBook) {
         log.info("Updating a book[id = {}] with new data {}", id, newBook);
         Book book = getBook(id);
-
-        Set<Author> authors = authorService.findAuthors(newBook.authorsIds());
-        Set<Genre> genres = genreService.findGenres(newBook.genresIds());
-
-        book.setTitle(newBook.title());
-        book.setEdition(BookEdition.fromValue(newBook.edition()));
-        book.setPrice(newBook.price());
-        book.setDiscountInPercent(newBook.discount());
-        book.setPublisher(newBook.publisher());
-        book.setPublishingYear(newBook.publishingYear());
-
-        book.replaceAuthors(authors);
-        book.replaceGenres(genres);
-
+        editBook(book, newBook);
         return bookRepository.save(book);
     }
 
@@ -175,5 +148,36 @@ public class BookServiceImpl implements BookService {
         log.info("Find all books of the author with id: {}", authorId);
         Author author = authorService.findAuthor(authorId);
         return author.getBooks().stream().toList();
+    }
+
+    protected Book createBook(NewBook newBook) {
+        Set<Author> authors = authorService.findAuthors(newBook.authorsIds());
+        Set<Genre> genres = genreService.findGenres(newBook.genresIds());
+
+        return Book.builder()
+                .title(newBook.title())
+                .publisher(newBook.publisher())
+                .edition(BookEdition.fromValue(newBook.edition()))
+                .price(newBook.price())
+                .discountInPercent(newBook.discount())
+                .publishingYear(newBook.publishingYear())
+                .authors(authors)
+                .genres(genres)
+                .build();
+    }
+
+    protected void editBook(Book book, NewBook newBook) {
+        Set<Author> authors = authorService.findAuthors(newBook.authorsIds());
+        Set<Genre> genres = genreService.findGenres(newBook.genresIds());
+
+        book.setTitle(newBook.title());
+        book.setEdition(BookEdition.fromValue(newBook.edition()));
+        book.setPrice(newBook.price());
+        book.setDiscountInPercent(newBook.discount());
+        book.setPublisher(newBook.publisher());
+        book.setPublishingYear(newBook.publishingYear());
+
+        book.replaceAuthors(authors);
+        book.replaceGenres(genres);
     }
 }

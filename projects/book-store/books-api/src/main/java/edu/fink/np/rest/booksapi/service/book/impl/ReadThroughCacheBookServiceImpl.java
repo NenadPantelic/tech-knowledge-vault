@@ -9,6 +9,7 @@ import edu.fink.np.rest.booksapi.service.AuthorService;
 import edu.fink.np.rest.booksapi.service.GenreService;
 import edu.fink.np.rest.booksapi.service.book.CacheableBookService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -23,7 +24,7 @@ public class ReadThroughCacheBookServiceImpl extends BookServiceImpl implements 
                                            AuthorService authorService,
                                            GenreService genreService,
                                            BookEnrichmentRequestProducer producer,
-                                           BookCache bookCache) {
+                                           @Qualifier("readThroughCache") BookCache bookCache) {
         super(bookRepository, authorService, genreService, producer);
         this.bookCache = bookCache;
     }

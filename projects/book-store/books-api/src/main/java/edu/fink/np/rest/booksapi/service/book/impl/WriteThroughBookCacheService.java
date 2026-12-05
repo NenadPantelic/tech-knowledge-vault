@@ -15,6 +15,7 @@ import edu.fink.np.rest.booksapi.service.AuthorService;
 import edu.fink.np.rest.booksapi.service.GenreService;
 import edu.fink.np.rest.booksapi.service.book.CacheableBookService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -40,7 +41,7 @@ public class WriteThroughBookCacheService implements CacheableBookService {
                                         AuthorService authorService,
                                         GenreService genreService,
                                         BookEnrichmentRequestProducer producer,
-                                        RedisBookCache redisBookCache,
+                                        @Qualifier("writeThroughCache") RedisBookCache redisBookCache,
                                         BookWriteThroughCache writeThroughCache) {
         this.bookRepository = bookRepository;
         this.authorService = authorService;
