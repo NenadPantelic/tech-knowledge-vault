@@ -1,11 +1,53 @@
 version: "3"
 services:
-    order-service:
-      build: ./
-      environment:
-        OTEL_TRACES_EXPORTER: "logging"
-        OTEL_METRICS_EXPORTER: "logging"
-        OTEL_LOGS_EXPORTER: "logging"
-      ports:
-        - "8080:8080"
-  
+  order-service:
+    build: ./
+    environment:
+      #      OTEL_TRACES_EXPORTER: "logging"
+      #      OTEL_METRICS_EXPORTER: "logging"
+      #      OTEL_LOGS_EXPORTER: "logging"
+      OTEL_SERVICE_NAME: order-service
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger-all-in-one:4318
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - jaeger-all-in-one
+    networks:
+      - order_service
+      - jaeger_net
+
+  jaeger-all-in-one:
+    container_name: jaeger
+    image: jaegertracing/all-in-one:latest
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    restart: always
+    ports:
+      # for UI
+      - "16686:16686"
+      # for sending metrics (from agent to Jaeger)
+      - "4318"
+    networks:
+      - jaeger_net
+
+
+  # docker compose up postgres -d
+  postgres:
+    container_name: postgresdb
+    image: postgres:latest
+    restart: always
+    environment:
+      POSTGRES_DB: opentelemetry
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    networks:
+      - order_service
+
+networks:
+  order_service:
+  jaeger_net:
