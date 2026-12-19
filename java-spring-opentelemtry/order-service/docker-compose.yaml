@@ -1,7 +1,8 @@
 version: "3"
 services:
   order-service:
-    build: ./
+#    build: ./
+    image: order-service:0.0.2-SNAPSHOT
     environment:
       #      OTEL_TRACES_EXPORTER: "logging"
       #      OTEL_METRICS_EXPORTER: "logging"

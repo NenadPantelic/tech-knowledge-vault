@@ -19,3 +19,74 @@ java -javaagent:../opentelemetry-javaagent.jar \
     -Dotel.logs.exporter=logging \
      -jar build/libs/order-service-0.0.1-SNAPSHOT.jar
 ```
+
+
+
+You can containerize your application easily with one command:
+```
+gradle jib --image=<MY IMAGE>
+```
+This builds and pushes a container image for your application to a container registry. If you encounter authentication issues, see Authentication Methods.
+
+To build to a Docker daemon, use:
+```
+gradle jibDockerBuild
+```
+If you would like to set up Jib as part of your Gradle build, follow the guide below.
+
+Configuration
+Configure the plugin by setting the image to push to:
+
+- Using Google Container Registry (GCR)...
+Make sure you have the docker-credential-gcr command line tool. Jib automatically uses docker-credential-gcr for obtaining credentials. See Authentication Methods for other ways of authenticating.
+
+For example, to build the image `gcr.io/my-gcp-project/my-app`, the configuration would be:
+```
+jib.to.image = 'gcr.io/my-gcp-project/my-app'
+```
+- Using Amazon Elastic Container Registry (ECR)...
+Make sure you have the docker-credential-ecr-login command line tool. Jib automatically uses docker-credential-ecr-login for obtaining credentials. See Authentication Methods for other ways of authenticating.
+
+For example, to build the image `aws_account_id.dkr.ecr.region.amazonaws.com/my-app`, the configuration would be:
+```
+jib.to.image = 'aws_account_id.dkr.ecr.region.amazonaws.com/my-app'
+```
+- Using Docker Hub Registry...
+Make sure you have a docker-credential-helper set up. For example, on macOS, the credential helper would be docker-credential-osxkeychain. See Authentication Methods for other ways of authenticating.
+
+For example, to build the image `my-docker-id/my-app`, the configuration would be:
+```
+jib.to.image = 'my-docker-id/my-app'
+```
+- Using JFrog Container Registry (JCR) or JFrog Artifactory...
+Make sure you have a docker-credential-helper set up. For example, on macOS, the credential helper would be docker-credential-osxkeychain. See Authentication Methods for other ways of authenticating.
+
+For example, to build the image `my-company-docker-local.jfrog.io/my-app`, the configuration would be:
+```
+jib.to.image = 'my-company-docker-local.jfrog.io/my-app'
+```
+- Using Azure Container Registry (ACR)...
+Make sure you have a ACR Docker Credential Helper installed and set up. For example, on Windows, the credential helper would be docker-credential-acr-windows. See Authentication Methods for other ways of authenticating.
+
+For example, to build the image `my_acr_name.azurecr.io/my-app`, the configuration would be:
+```
+jib.to.image = 'my_acr_name.azurecr.io/my-app'
+```
+- Build Your Image
+Build your container image with:
+```
+gradle jib
+```
+
+```shell
+
+// Build & push to registry:   ./gradlew jib
+// Build to local Docker:      ./gradlew jibDockerBuild
+// Build to tarball:           ./gradlew jibBuildTar
+
+```
+
+
+- https://github.com/GoogleContainerTools/jib/tree/master/jib-gradle-plugin
+
+- `java -cp @/app/jib-classpath-file @/app/jib-main-class-file`
