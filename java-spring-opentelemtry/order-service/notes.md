@@ -1,7 +1,11 @@
 - Agent
 java -javaagent:../opentelemetry-javaagent.jar -jar build/libs/order-service-0.0.1-SNAPSHOT.jar
+![](../images/project.png)
 
 
+### Integrate Jaeger
+
+![](../images/project_jaeger.png)
 - If the exporter is not configured, it will try to send metrics to otel collectors
 
 - Windows
@@ -90,3 +94,12 @@ gradle jib
 - https://github.com/GoogleContainerTools/jib/tree/master/jib-gradle-plugin
 
 - `java -cp @/app/jib-classpath-file @/app/jib-main-class-file`
+
+### Integrate Zipkin
+- Jaeger and Zipkin provide APIs, OTEL agent pushes trace to these APIs
+
+![](../images/project_jaeger_zipkin.png)
+
+
+### Integrate Prometheus and Grafana
+
