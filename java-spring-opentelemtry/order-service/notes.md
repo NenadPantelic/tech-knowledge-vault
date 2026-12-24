@@ -111,3 +111,13 @@ The OpenTelemetry Collector offers a vendor-agnostic implementation of how to re
 
 
 - Loki for logs
+
+### Integrate Grafana Tempo
+![](../images/project_grafana_tempo.png)
+
+
+##### Understanding examplars
+- Exemplars are discrete points traceable by their ID
+
+https://grafana.com/docs/grafana/latest/fundamentals/exemplars/
+https://grafana.com/blog/intro-to-exemplars-which-enable-grafana-tempos-distributed-tracing-at-massive-scale/
