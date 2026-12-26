@@ -7,15 +7,40 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 processors:
+  # Batch telemetry before exporting it to the backends.
   batch:
-
+    send_batch_max_size: 1000 # it is a limit for one batch that will be sent
+    send_batch_size: 100 # it acts as a trigger limit to send the data
+    timeout: 10s
+    # example:
+    # 50 records + 800 records = 850 (>100) will trigger a push, and it will send one batch
+    # 50 records + 1000 records = 1050 (>100), will trigger a push, it will send two batches (>1000) - the first one = 1000 records,
+    # the second will have 50 records - 1000 is the limit we defined
 exporters:
+  otlp/jaeger:
+    endpoint: jaeger-all-in-one:4317
+    tls:
+      insecure: true
+
+  zipkin:
+    endpoint: http://zipkin:9411/api/v2/spans
+    format: proto
+
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
   otlphttp/loki:
     endpoint: http://loki:3100/otlp
 
 service:
   pipelines:
+    traces:
+      receivers: [ otlp ]
+      processors: [ batch ]
+      exporters: [ otlp/jaeger, zipkin, otlp/tempo ]
     logs:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [otlphttp/loki]
+      receivers: [ otlp ]
+      processors: [ batch ]
+      exporters: [ otlphttp/loki ]

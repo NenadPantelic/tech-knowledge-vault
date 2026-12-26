@@ -30,6 +30,48 @@ datasources:
     jsonData:
       maxLines: 1000
 
+  - name: Jaeger
+    type: jaeger
+    uid: jaeger
+    access: proxy
+    orgId: 1
+    url: http://jaeger-all-in-one:16686
+    basicAuth: false
+    isDefault: false
+    version: 1
+    editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: '-1h'
+        spanEndTimeShift: '1h'
+        filterByTraceID: true
+        filterBySpanID: true
+        tags:
+          - key: service.name
+            value: service_name
+
+  - name: Zipkin
+    type: zipkin
+    uid: zipkin
+    access: proxy
+    orgId: 1
+    url: http://zipkin-all-in-one:9411
+    basicAuth: false
+    isDefault: false
+    version: 1
+    editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: '-1h'
+        spanEndTimeShift: '1h'
+        filterByTraceID: true
+        filterBySpanID: true
+        tags:
+          - key: service.name
+            value: service_name
+
   - name: Tempo
     type: tempo
     uid: tempo
