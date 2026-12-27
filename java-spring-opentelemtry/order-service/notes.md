@@ -116,8 +116,12 @@ The OpenTelemetry Collector offers a vendor-agnostic implementation of how to re
 ![](../images/project_grafana_tempo.png)
 
 
-##### Understanding examplars
+##### Understanding exemplars
 - Exemplars are discrete points traceable by their ID
 
 https://grafana.com/docs/grafana/latest/fundamentals/exemplars/
 https://grafana.com/blog/intro-to-exemplars-which-enable-grafana-tempos-distributed-tracing-at-massive-scale/
+
+
+
+![](../images/project_collector_prometheus.png)

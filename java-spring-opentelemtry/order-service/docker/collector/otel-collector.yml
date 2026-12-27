@@ -17,6 +17,13 @@ processors:
     # 50 records + 1000 records = 1050 (>100), will trigger a push, it will send two batches (>1000) - the first one = 1000 records,
     # the second will have 50 records - 1000 is the limit we defined
 exporters:
+  prometheusremotewrite:
+    endpoint: "http://prometheus:9090/api/v1/write"
+
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    enable_open_metrics: true
+
   otlp/jaeger:
     endpoint: jaeger-all-in-one:4317
     tls:
@@ -36,10 +43,17 @@ exporters:
 
 service:
   pipelines:
+    metrics:
+      receivers: [ otlp ]
+      processors: [ batch ]
+      #      exporters: [ prometheus ]
+      exporters: [ prometheusremotewrite ]
+
     traces:
       receivers: [ otlp ]
       processors: [ batch ]
       exporters: [ otlp/jaeger, zipkin, otlp/tempo ]
+
     logs:
       receivers: [ otlp ]
       processors: [ batch ]
