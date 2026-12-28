@@ -125,3 +125,7 @@ https://grafana.com/blog/intro-to-exemplars-which-enable-grafana-tempos-distribu
 
 
 ![](../images/project_collector_prometheus.png)
+
+
+![](../images/opentelemetry_graalvm.png)
+
