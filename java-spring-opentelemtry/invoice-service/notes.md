@@ -18,3 +18,4 @@ sdk install java <version>
 sdk use java <version>
 ```
 
+- RestTemplate and KafkaTemplate are auto-instrumented by default

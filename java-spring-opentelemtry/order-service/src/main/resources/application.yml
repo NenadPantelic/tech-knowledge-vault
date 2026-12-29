@@ -21,3 +21,8 @@ spring:
       hibernate:
         format_sql: true
         default_schema: order
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

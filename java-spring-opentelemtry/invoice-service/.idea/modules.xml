@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/invoice-service.iml" filepath="$PROJECT_DIR$/.idea/invoice-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/np.telemetr.invoice-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/np.telemetr.invoice-service.main.iml" />
     </modules>
   </component>
 </project>

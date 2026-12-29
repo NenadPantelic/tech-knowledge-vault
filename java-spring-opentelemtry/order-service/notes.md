@@ -129,3 +129,6 @@ https://grafana.com/blog/intro-to-exemplars-which-enable-grafana-tempos-distribu
 
 ![](../images/opentelemetry_graalvm.png)
 
+```
+./gradlew clean build jibDockerBuild -x test
+```
